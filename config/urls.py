@@ -7,6 +7,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", health),
     path("api/auth/", include("accounts.urls")),
+    path("api/users/", include("accounts.urls_users")),
     path("api/", include("warehouse.urls")),
-    # More API routes are added in later phases.
 ]

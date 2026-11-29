@@ -4,13 +4,15 @@ from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.permissions import IsTechnicianOrAdmin
-from warehouse.models import Location, Pallet, Shuttle
+from accounts.permissions import IsAuditorOrAdmin, IsTechnicianOrAdmin
+from warehouse.dashboard import build_dashboard
+from warehouse.models import Location, Pallet, Shuttle, StockEvent
 from warehouse.serializers import (
     LoadSerializer,
     LocationSerializer,
     PalletSerializer,
     ShuttleSerializer,
+    StockEventSerializer,
     UnloadSerializer,
 )
 from warehouse.services import load_pallet, unload_pallet
@@ -83,3 +85,28 @@ class UnloadView(APIView):
         serializer.is_valid(raise_exception=True)
         pallet = unload_pallet(serializer.validated_data, request.user)
         return Response(PalletSerializer(pallet).data, status=status.HTTP_200_OK)
+
+
+class DashboardView(APIView):
+    permission_classes = [IsAuditorOrAdmin]
+
+    def get(self, request):
+        return Response(build_dashboard())
+
+
+class EventsView(APIView):
+    """Recent stock events, newest first. ?limit= default 20, max 100."""
+
+    permission_classes = [IsAuditorOrAdmin]
+
+    def get(self, request):
+        try:
+            limit = int(request.query_params.get("limit", 20))
+        except (TypeError, ValueError):
+            limit = 20
+        limit = max(1, min(limit, 100))
+        events = (
+            StockEvent.objects.select_related("pallet", "location", "user")
+            .order_by("-created_at")[:limit]
+        )
+        return Response(StockEventSerializer(events, many=True).data)

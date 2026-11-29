@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from warehouse.models import Location, Pallet, Shuttle
+from warehouse.models import Location, Pallet, Shuttle, StockEvent
 
 
 class PalletSerializer(serializers.ModelSerializer):
@@ -62,6 +62,32 @@ class ShuttleSerializer(serializers.ModelSerializer):
     class Meta:
         model = Shuttle
         fields = ["id", "identifier", "status", "battery_percent", "updated_at"]
+
+
+class StockEventSerializer(serializers.ModelSerializer):
+    """A row in the recent-movements / events feed."""
+
+    location_code = serializers.CharField(source="location.code", read_only=True)
+    pallet_number = serializers.CharField(source="pallet.pallet_number", read_only=True)
+    item_name = serializers.CharField(source="pallet.item_name", read_only=True)
+    quantity = serializers.IntegerField(source="pallet.quantity", read_only=True)
+    user = serializers.SerializerMethodField()
+
+    class Meta:
+        model = StockEvent
+        fields = [
+            "id",
+            "event_type",
+            "pallet_number",
+            "item_name",
+            "quantity",
+            "location_code",
+            "user",
+            "created_at",
+        ]
+
+    def get_user(self, obj):
+        return obj.user.username if obj.user_id else None
 
 
 # --- operation input serializers -----------------------------------------
