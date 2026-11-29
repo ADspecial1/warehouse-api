@@ -1,10 +1,11 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
 from config.views import health
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", health),
-    # API routes are added in later phases.
+    path("api/auth/", include("accounts.urls")),
+    # More API routes are added in later phases.
 ]
