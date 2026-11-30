@@ -81,8 +81,10 @@ class Command(BaseCommand):
         """Upsert the three EVAL_* accounts. Returns a technician/admin to own stock."""
         actor = None
         for env_key, role in ROLE_ENV.items():
-            username = os.environ.get(f"EVAL_{env_key}_USERNAME")
-            password = os.environ.get(f"EVAL_{env_key}_PASSWORD")
+            # Strip whitespace so a stray space in a hosting env var can't create
+            # a distinct duplicate account (e.g. " demo_admin" vs "demo_admin").
+            username = (os.environ.get(f"EVAL_{env_key}_USERNAME") or "").strip()
+            password = (os.environ.get(f"EVAL_{env_key}_PASSWORD") or "").strip()
             if not username or not password:
                 self.stdout.write(
                     self.style.WARNING(
