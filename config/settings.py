@@ -85,6 +85,10 @@ if os.environ.get("DATABASE_URL"):
             ssl_require=False,
         )
     }
+    # Neon's pooled connection string routes through PgBouncer (transaction
+    # pooling). psycopg3's server-side prepared statements don't survive that
+    # multiplexing, so disable them. Harmless on a direct (unpooled) connection.
+    DATABASES["default"].setdefault("OPTIONS", {})["prepare_threshold"] = None
 else:
     sqlite_path = os.environ.get("SQLITE_PATH", str(BASE_DIR / "db.sqlite3"))
     DATABASES = {
