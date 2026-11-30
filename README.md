@@ -7,8 +7,9 @@ derived analytics dashboard, and token-based auth with three roles
 (ADMIN, AUDITOR, TECHNICIAN).
 
 - **UI repo:** `../warehouse-ui` (React + TypeScript). See its README for the frontend.
-- **Hosted API:** _TODO: Render URL_
-- **Hosted UI:** _TODO: Vercel URL_
+- **Hosted API:** https://warehouse-api-gajl.onrender.com
+- **Hosted UI:** https://warehouse-ui-8hch.vercel.app
+  (login: https://warehouse-ui-8hch.vercel.app/login)
 
 ## Runtime
 
@@ -107,9 +108,9 @@ idempotency, dashboard history math, and admin self/other-admin restrictions.
 
 ## Demo accounts
 
-Usernames come from the `EVAL_*` environment variables (e.g. `admin`, `auditor`,
-`technician`). **Passwords are never committed** — they are set via env vars locally and
-in the host's dashboard for the deployed instance.
+Demo usernames: `demo_admin`, `demo_auditor`, `demo_technician`. **Passwords are never
+committed** — they come from the `EVAL_*` env vars, set locally and in the host's
+dashboard for the deployed instance.
 
 ## Deployment (free tier)
 
@@ -124,6 +125,10 @@ in the host's dashboard for the deployed instance.
 
 ## Known limitations / deferred
 
+- **Render free tier sleeps after idle**, so the first request can take ~50 s to wake;
+  subsequent requests are fast.
+- **Linux fresh-clone check not done** — developed and verified on Windows; a clean
+  `clone → install → migrate → seed → test` on Linux (Codespaces/CI) is still to be run.
 - No destructive reset command for stock (seed only adds on an empty database).
 - Tokens are long-lived (no rotation/expiry); logout deletes the token.
 - A pallet number / barcode may be reused after its pallet is unloaded (documented assumption).
