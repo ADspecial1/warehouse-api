@@ -1,0 +1,44 @@
+# Render Blueprint for the Warehouse API.
+# Postgres is provided externally by Neon (set DATABASE_URL below in the dashboard).
+# Values marked `sync: false` must be filled in Render's Environment tab.
+services:
+  - type: web
+    name: warehouse-api
+    runtime: python
+    plan: free
+    buildCommand: >-
+      pip install -r requirements.txt &&
+      python manage.py collectstatic --noinput &&
+      python manage.py migrate --noinput &&
+      python manage.py seed_demo
+    startCommand: gunicorn config.wsgi
+    healthCheckPath: /health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true          # Render generates a strong secret
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false                  # e.g. warehouse-api.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false                  # e.g. https://warehouse-ui.vercel.app
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false                  # optional; same as the UI origin
+      - key: DATABASE_URL
+        sync: false                  # Neon Postgres connection string
+      # Demo accounts — hosted names MUST be demo_admin / demo_auditor / demo_technician,
+      # each with its own strong 12+ char password (NOT the local -demo-1234 ones).
+      - key: EVAL_ADMIN_USERNAME
+        sync: false
+      - key: EVAL_ADMIN_PASSWORD
+        sync: false
+      - key: EVAL_AUDITOR_USERNAME
+        sync: false
+      - key: EVAL_AUDITOR_PASSWORD
+        sync: false
+      - key: EVAL_TECHNICIAN_USERNAME
+        sync: false
+      - key: EVAL_TECHNICIAN_PASSWORD
+        sync: false
